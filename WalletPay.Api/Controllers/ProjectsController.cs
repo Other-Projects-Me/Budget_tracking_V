@@ -31,33 +31,84 @@ public class ProjectsController : ControllerBase
                 p.Name,
                 p.TotalBudget,
                 p.Status,
-                p.TotalBudget - (
-                    _context.Accounts
-                        .Where(a => a.ProjectId == p.Id)
-                        .Select(a => (decimal?)a.Balance)
-                        .Sum() ?? 0m
-                )
+                // Remaining budget is the project's current available pool
+                p.TotalBudget
             ))
             .ToListAsync();
         return Ok(projects);
     }
 
     // GET: api/projects/5
+    public record ProjectSummaryDto(int Id, string Name, decimal TotalBudget, string Status);
+    public record AccountSummaryDto(int Id, string Name, decimal Balance, decimal Expenditure);
+    public record ProjectTransactionDto(
+        int Id,
+        string Type,
+        decimal Amount,
+        string Remarks,
+        DateTime Timestamp,
+        int? FromAccountId,
+        int? ToAccountId,
+        string? FromAccountName,
+        string? ToAccountName
+    );
+    public class ProjectDetailsDto
+    {
+        public required ProjectSummaryDto Project { get; set; }
+        public required List<AccountSummaryDto> Accounts { get; set; }
+        public required List<ProjectTransactionDto> RecentTransactions { get; set; }
+    }
+
     [HttpGet("{id}")]
-    public async Task<ActionResult<ProjectWithRemainingDto>> GetProject(int id)
+    public async Task<ActionResult<ProjectDetailsDto>> GetProject(int id)
     {
         var p = await _context.Projects.FirstOrDefaultAsync(x => x.Id == id);
         if (p == null) return NotFound();
 
-        // Use nullable decimal + SumAsync for better translation compatibility
-        var accountsSum = (await _context.Accounts
-            .Where(a => a.ProjectId == p.Id)
-            .Select(a => (decimal?)a.Balance)
-            .SumAsync()) ?? 0m;
+        // Compose project summary
+        var project = new ProjectSummaryDto(p.Id, p.Name, p.TotalBudget, p.Status);
 
-        var remaining = p.TotalBudget - accountsSum;
+        // Accounts with calculated expenditure (sum of outflows from the account)
+        var accounts = await _context.Accounts
+            .Where(a => a.ProjectId == id)
+            .Select(a => new AccountSummaryDto(
+                a.Id,
+                a.Name,
+                a.Balance,
+                (_context.Transactions
+                    .Where(t => t.FromAccountId == a.Id)
+                    .Select(t => (decimal?)t.Amount)
+                    .Sum() ?? 0m)
+            ))
+            .ToListAsync();
 
-        var dto = new ProjectWithRemainingDto(p.Id, p.Name, p.TotalBudget, p.Status, remaining);
+        // Top 10 recent transactions for this project
+        var recentTransactions = await _context.Transactions
+            .Where(t =>
+                (t.FromAccount != null && t.FromAccount.ProjectId == id)
+                || (t.ToAccount != null && t.ToAccount.ProjectId == id))
+            .OrderByDescending(t => t.Timestamp)
+            .Take(10)
+            .Select(t => new ProjectTransactionDto(
+                t.Id,
+                t.Type,
+                t.Amount,
+                t.Remarks,
+                t.Timestamp,
+                t.FromAccountId,
+                t.ToAccountId,
+                t.FromAccount != null ? t.FromAccount.Name : null,
+                t.ToAccount != null ? t.ToAccount.Name : null
+            ))
+            .ToListAsync();
+
+        var dto = new ProjectDetailsDto
+        {
+            Project = project,
+            Accounts = accounts,
+            RecentTransactions = recentTransactions
+        };
+
         return Ok(dto);
     }
 

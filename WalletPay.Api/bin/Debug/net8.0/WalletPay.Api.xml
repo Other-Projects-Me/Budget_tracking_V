@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>WalletPay.Api</name>
+    </assembly>
+    <members>
+        <member name="M:WalletPay.Api.Controllers.AllAccountsController.GetAllAccounts">
+            <summary>
+            Gets a master list of all accounts across all projects. Accessible only by SuperAdmins and ProjectAdmins.
+            </summary>
+        </member>
+        <member name="T:WalletPay.Api.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.InitialCreate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:WalletPay.Api.Migrations.AddSeedData">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.AddSeedData.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.AddSeedData.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.AddSeedData.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:WalletPay.Api.Migrations.AddSuperAdminUser">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.AddSuperAdminUser.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.AddSuperAdminUser.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.AddSuperAdminUser.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:WalletPay.Api.Migrations.ConfigureCascadeDeletes">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.ConfigureCascadeDeletes.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.ConfigureCascadeDeletes.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.ConfigureCascadeDeletes.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:WalletPay.Api.Migrations.NormalizeRoleNames">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.NormalizeRoleNames.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.NormalizeRoleNames.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:WalletPay.Api.Migrations.NormalizeRoleNames.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,159 @@
+{
+  "projects": [
+    {
+      "id": 1,
+      "name": "Trip",
+      "total_budget": 75000,
+      "status": "Active"
+    }
+  ],
+  "users": [
+    {
+      "id": 101,
+      "name": "Rakesh",
+      "email": "rakesh@example.com",
+      "role": "Project Admin"
+    },
+    {
+      "id": 102,
+      "name": "Siri",
+      "email": "siri@example.com",
+      "role": "Account Manager"
+    },
+    {
+      "id": 103,
+      "name": "Arvind",
+      "email": "arvind@example.com",
+      "role": "Account Manager"
+    },
+    {
+      "id": 104,
+      "name": "Navya",
+      "email": "navya@example.com",
+      "role": "Account Manager"
+    }
+  ],
+  "accounts": [
+    {
+      "id": 201,
+      "project_id": 1,
+      "name": "Master",
+      "manager_id": 101,
+      "balance": 17000,
+      "expenditure": 58000
+    },
+    {
+      "id": 202,
+      "project_id": 1,
+      "name": "Food & Beverages",
+      "manager_id": 102,
+      "balance": 10000,
+      "expenditure": 0
+    },
+    {
+      "id": 203,
+      "project_id": 1,
+      "name": "Travel",
+      "manager_id": 103,
+      "balance": 4000,
+      "expenditure": 21000
+    },
+    {
+      "id": 204,
+      "project_id": 1,
+      "name": "Accomodation",
+      "manager_id": 104,
+      "balance": 4000,
+      "expenditure": 21000
+    }
+  ],
+  "transactions": [
+    {
+      "id": 301,
+      "from_account": "Deposit",
+      "to_account": "Master",
+      "amount": 75000,
+      "remarks": "Budget deposit",
+      "type": "Deposit"
+    },
+    {
+      "id": 302,
+      "from_account": "Master",
+      "to_account": "Accomodations",
+      "amount": 25000,
+      "remarks": "Budget allocations",
+      "type": "Internal Transfer"
+    },
+    {
+      "id": 303,
+      "from_account": "Master",
+      "to_account": "Travel",
+      "amount": 25000,
+      "remarks": "Budget allocations",
+      "type": "Internal Transfer"
+    },
+    {
+      "id": 304,
+      "from_account": "Master",
+      "to_account": "Food & Beverages",
+      "amount": 8000,
+      "remarks": "Budget allocations",
+      "type": "Internal Transfer"
+    },
+    {
+      "id": 305,
+      "from_account": "Accomodations",
+      "to_account": "Withdrawals",
+      "amount": 20000,
+      "remarks": "Payment to hotels",
+      "type": "Withdrawals"
+    },
+    {
+      "id": 306,
+      "from_account": "Travels",
+      "to_account": "Withdrawals",
+      "amount": 20000,
+      "remarks": "Flights booked",
+      "type": "Withdrawals"
+    },
+    {
+      "id": 307,
+      "from_account": "Accomodations",
+      "to_account": "Food & Beverages",
+      "amount": 1000,
+      "remarks": "Party budget",
+      "type": "Internal Transfer"
+    },
+    {
+      "id": 308,
+      "from_account": "Travels",
+      "to_account": "Food & Beverages",
+      "amount": 1000,
+      "remarks": "Party budget",
+      "type": "Internal Transfer"
+    }
+  ],
+  "payment_requests": [
+    {
+      "id": 401,
+      "from": "Food",
+      "amount": 1000,
+      "remarks": "Party",
+      "status": "Pending"
+    },
+    {
+      "id": 402,
+      "from": "Accomodation",
+      "amount": 2000,
+      "remarks": "5 star hotel",
+      "status": "Pending"
+    },
+    {
+      "id": 403,
+      "from": "Travel",
+      "amount": 5000,
+      "remarks": "Holiday session prices",
+      "status": "Pending"
+    }
+  ]
+}

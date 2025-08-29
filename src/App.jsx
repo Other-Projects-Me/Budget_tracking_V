@@ -6,7 +6,8 @@ import ManagerDashboard from "./components/ManagerDashboard";
 import AccountsPage from "./pages/AccountsPage";
 import Navbar from "./components/Navbar";
 import ProjectsPage from "./pages/ProjectsPage";
-import PaymentRequestsPage from "./pages/PaymentRequestsPage";
+import TransactionsPage from "./pages/TransactionsPage";
+// import PaymentRequestsPage from "./pages/PaymentRequestsPage";
 import Homescreen from "./pages/Homescreen";
 // import AccountsPage from './pages/AccountsPage'
 import db from "./data/db1.json";
@@ -76,7 +77,8 @@ function App() {
         <Route index element={<Homescreen user={user} />} />
         <Route path="projects" element={<ProjectsPage selectedProjectId={selectedProjectId} db={db} />} />
         <Route path="accounts" element={isAdminRole ? <AccountsPage /> : <ManagerDashboard user={user} />} />
-        <Route path="payment-requests" element={<PaymentRequestsPage />} />
+        <Route path="transactions" element={isAdminRole ? <TransactionsPage /> : <Navigate to="/" replace />} />
+        {/* Payment Requests route removed per new prompt */}
       </Route>
 
       <Route path="*" element={<Navigate to={isAuthenticated ? "/" : "/login"} replace />} />

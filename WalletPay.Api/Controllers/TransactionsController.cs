@@ -77,8 +77,21 @@ public class TransactionsController : ControllerBase
                 return NotFound($"Account with ID {request.AccountId} not found.");
             }
 
-            // Add amount to account balance
+            // Add amount to account balance and deduct from parent project's budget
+            var project = await _context.Projects.FindAsync(account.ProjectId);
+            if (project == null)
+            {
+                return NotFound($"Parent project for account {request.AccountId} not found.");
+            }
+
+            // Optional: guard against negative project budget
+            if (project.TotalBudget < request.Amount)
+            {
+                return BadRequest($"Insufficient project budget. Available: {project.TotalBudget:C}, Required: {request.Amount:C}");
+            }
+
             account.Balance += request.Amount;
+            project.TotalBudget -= request.Amount;
 
             // Create transaction record
             var newTransaction = new Transaction
@@ -142,8 +155,15 @@ public class TransactionsController : ControllerBase
                                 $"Available: {account.Balance:C}, Required: {request.Amount:C}");
             }
 
-            // Subtract amount from account balance
+            // Subtract amount from account balance and add back to parent project's budget
+            var project = await _context.Projects.FindAsync(account.ProjectId);
+            if (project == null)
+            {
+                return NotFound($"Parent project for account {request.AccountId} not found.");
+            }
+
             account.Balance -= request.Amount;
+            project.TotalBudget += request.Amount;
 
             // Create transaction record
             var newTransaction = new Transaction

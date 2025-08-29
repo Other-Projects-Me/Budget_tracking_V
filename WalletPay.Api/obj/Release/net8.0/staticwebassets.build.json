@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "VwglW6CVzJgcZLREZXqETv5SQYElQgqbOfrfDCdGqu8=",
+  "Source": "WalletPay.Api",
+  "BasePath": "_content/WalletPay.Api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

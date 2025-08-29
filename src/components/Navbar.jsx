@@ -24,7 +24,7 @@ function Navbar({ onLogout }) {
         {link('/', 'Homescreen')}
         {isAdmin && link('/projects', 'Projects')}
         {link('/accounts', isAccountManager ? 'Transactions' : 'Account')}
-        {link('/payment-requests', 'Payment Requests')}
+        {isAdmin && link('/transactions', 'Transactions')}
       </div>
       <div className="nav-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
         <span className="muted" aria-live="polite">

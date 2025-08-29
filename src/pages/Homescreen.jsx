@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getPendingPaymentRequests, processPaymentRequest, makeWithdrawal, makeDeposit, makePayment, createPaymentRequest, getProjectAccounts } from '../services/apiService'
+import { getPendingPaymentRequests, processPaymentRequest, makeWithdrawal, makeDeposit, makePayment, createPaymentRequest, getProjectAccounts, getProjects } from '../services/apiService'
 import { useAuth } from '../context/AuthContext'
 import { useAccounts } from '../context/AccountsContext'
 import Input from '../components/FormInput'
@@ -8,6 +8,7 @@ function Homescreen({ user }) {
   const { user: authUser } = useAuth()
   const role = (authUser?.role || user?.role || '').toLowerCase()
   const isAccountManager = role.replace(/[^a-z]/g, '') === 'accountmanager'
+  const isAdmin = ['superadmin','projectadmin'].includes(role.replace(/[^a-z]/g, ''))
   const [requests, setRequests] = useState([])
   const [refreshToken, setRefreshToken] = useState(0)
   const [isLoading, setIsLoading] = useState(false)
@@ -26,13 +27,42 @@ function Homescreen({ user }) {
   const [accounts, setAccounts] = useState([])
   const [managedAccounts, setManagedAccounts] = useState([])
   const [selectedManagedAccountId, setSelectedManagedAccountId] = useState('')
-  const { refreshAccounts } = useAccounts()
+  const { accounts: ctxAccounts, refreshAccounts } = useAccounts()
   const [prAccountId, setPrAccountId] = useState('')
   const [prAmount, setPrAmount] = useState('')
   const [prRemarks, setPrRemarks] = useState('')
   const [prBusy, setPrBusy] = useState(false)
   const [prError, setPrError] = useState('')
   const [prSuccess, setPrSuccess] = useState('')
+
+  // Admin actions (Deposit/Withdraw)
+  const [depositAccountId, setDepositAccountId] = useState('')
+  const [depositAmount, setDepositAmount] = useState('')
+  const [depositBusy, setDepositBusy] = useState(false)
+  const [depositError, setDepositError] = useState('')
+  const [depositSuccess, setDepositSuccess] = useState('')
+
+  const [withdrawAccountId, setWithdrawAccountId] = useState('')
+  const [withdrawAmount, setWithdrawAmount] = useState('')
+  const [withdrawBusy, setWithdrawBusy] = useState(false)
+  const [withdrawError, setWithdrawError] = useState('')
+  const [withdrawSuccess, setWithdrawSuccess] = useState('')
+
+  // Projects for contextual budgets
+  const [projects, setProjects] = useState([])
+  useEffect(() => {
+    let active = true
+    const loadProjects = async () => {
+      try {
+        const list = await getProjects()
+        if (active) setProjects(Array.isArray(list) ? list : [])
+      } catch (e) {
+        // Non-blocking for UI
+      }
+    }
+    loadProjects()
+    return () => { active = false }
+  }, [])
 
   // Derived validity for Payment Request form
   const isRequestFormValid = useMemo(() => {
@@ -268,59 +298,27 @@ function Homescreen({ user }) {
           </form>
         </section>
 
-        {/* Card 2: Deposit */}
-        <section className="card" aria-labelledby="deposit-title-top">
-          <h3 id="deposit-title-top" className="section-title">Deposit</h3>
+        {/* Card 2: Payment Request (kept at top) */}
+        <section className="card" aria-labelledby="pr-title">
+          <h3 id="pr-title" className="section-title">Payment Request</h3>
           <form className="form" onSubmit={(e) => {
             e.preventDefault()
-            const doDeposit = async () => {
-              try {
-                setDepositError(''); setDepositSuccess(''); setDepositBusy(true)
-                const amt = Number(depositAmount)
-                if (!depositAccountId) { setDepositError('Please select an account'); return }
-                if (!Number.isFinite(amt) || amt <= 0) { setDepositError('Enter a valid amount > 0'); return }
-                await makeDeposit({ accountId: Number(depositAccountId), amount: amt, remarks: 'Admin deposit' })
-                setDepositSuccess('Deposit successful!')
-                setDepositAccountId(''); setDepositAmount('')
-                await refreshAccounts().catch(() => {})
-              } catch (e) {
-                setDepositError(e?.message || 'Deposit failed')
-              } finally {
-                setDepositBusy(false)
-              }
-            }
-            doDeposit()
             const doSubmit = async () => {
               try {
-                if (!prAccountId) {
-                  setPrError('Please select an account')
-                  return
-                }
+                if (!prAccountId) { setPrError('Please select an account'); return }
                 const amt = Number(prAmount)
-                if (!Number.isFinite(amt) || amt <= 0) {
-                  setPrError('Please enter a valid amount greater than 0')
-                  return
-                }
-                if (!prRemarks || !prRemarks.trim()) {
-                  setPrError('Please include remarks for this request')
-                  return
-                }
-                if (!user?.id) {
-                  setPrError('Session error: missing user. Please login again.')
-                  return
-                }
+                if (!Number.isFinite(amt) || amt <= 0) { setPrError('Please enter a valid amount > 0'); return }
+                if (!prRemarks || !prRemarks.trim()) { setPrError('Please include remarks'); return }
                 const payload = {
                   accountId: Number(prAccountId),
-                  requesterId: user.id,
+                  requesterId: authUser?.id || user?.id,
                   amount: amt,
                   remarks: prRemarks.trim(),
                 }
                 setPrBusy(true)
                 await createPaymentRequest(payload)
                 setPrSuccess('Request submitted successfully!')
-                // Clear form
                 setPrAccountId(''); setPrAmount(''); setPrRemarks('')
-                // Refresh pending list
                 const refreshed = await getPendingPaymentRequests().catch(() => null)
                 if (refreshed) setRequests(Array.isArray(refreshed) ? refreshed : [])
               } catch (e) {
@@ -401,8 +399,8 @@ function Homescreen({ user }) {
         )}
       </section>
 
-      {/* Row 3: Admin Actions - two column grid: Deposit | Withdraw */}
-      {user?.role === 'Project Admin' && (
+      {/* Row 3: Admin Actions - two column grid: Deposit | Withdraw placed below table */}
+      {isAdmin && (
         <div className="grid-two">
           {/* Card 4: Deposit (Admin Action) */}
           <section className="card" aria-labelledby="deposit-title">
@@ -436,6 +434,37 @@ function Homescreen({ user }) {
                   ))}
                 </select>
               </div>
+
+              {/* Context: Project and balances */}
+              {depositAccountId && (() => {
+                const acc = accounts.find(a => String(a.id) === String(depositAccountId)) || ctxAccounts.find(a => String(a.id) === String(depositAccountId))
+                if (!acc) return null
+                const project = projects.find(p => String(p.id) === String(acc.projectId))
+                return (
+                  <div className="muted" aria-live="polite">
+                    Project: {project?.name || 'Unknown'} | Remaining Budget: 
+
+
+
+
+
+
+
+
+{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(project?.remainingBudget ?? project?.totalBudget ?? 0)} | Account Balance: 
+
+
+
+
+
+
+
+
+{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(acc.balance ?? 0)}
+                  </div>
+                )
+              })()}
+
               <Input id="deposit-amount" label="Amount" type="number" placeholder="0" value={depositAmount} onChange={(e) => setDepositAmount(e.target.value)} />
               {depositError && <p className="error-text" role="alert">{depositError}</p>}
               {depositSuccess && <p className="success-text" role="status">{depositSuccess}</p>}
@@ -477,6 +506,19 @@ function Homescreen({ user }) {
                   ))}
                 </select>
               </div>
+
+              {/* Context: Project and balances */}
+              {withdrawAccountId && (() => {
+                const acc = accounts.find(a => String(a.id) === String(withdrawAccountId)) || ctxAccounts.find(a => String(a.id) === String(withdrawAccountId))
+                if (!acc) return null
+                const project = projects.find(p => String(p.id) === String(acc.projectId))
+                return (
+                  <div className="muted" aria-live="polite">
+                    Project: {project?.name || 'Unknown'} | Remaining Budget: {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(project?.remainingBudget ?? project?.totalBudget ?? 0)} | Account Balance: {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(acc.balance ?? 0)}
+                  </div>
+                )
+              })()}
+
               <Input id="withdraw-amount" label="Amount" type="number" placeholder="0" value={withdrawAmount} onChange={(e) => setWithdrawAmount(e.target.value)} />
               {withdrawError && <p className="error-text" role="alert">{withdrawError}</p>}
               {withdrawSuccess && <p className="success-text" role="status">{withdrawSuccess}</p>}

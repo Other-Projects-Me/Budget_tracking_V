@@ -214,9 +214,16 @@ export async function getProjectTransactions(projectId) {
 }
 
 // Projects APIs
+// Projects APIs
 export async function getProjects() {
   const res = await api.get('/api/projects')
   return res.data || []
+}
+
+export async function getProjectDetails(projectId) {
+  if (!projectId) throw new Error('projectId is required')
+  const res = await api.get(`/api/projects/${projectId}`)
+  return res.data
 }
 
 export async function createProject(projectData) {
